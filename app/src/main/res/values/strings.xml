@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SARIB TV</string>
+    <string name="app_name">TOTTI</string>
     <string name="connecting_to_server">جارٍ تجهيز الاتصال...</string>
     <string name="connection_failed">تعذر الاتصال بالخادم</string>
     <string name="retry">إعادة المحاولة</string>
@@ -28,4 +28,3 @@
     <string name="no_favorites_title">لا توجد عناصر في المفضلة</string>
     <string name="no_favorites_subtitle">أضف القنوات أو المحتوى إلى المفضلة لتظهر هنا.</string>
 </resources>
-
