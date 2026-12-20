@@ -170,7 +170,7 @@ fun SaribTopHeader(
 
                     Image(
                         painter = painterResource(id = R.drawable.ic_sarib_logo),
-                        contentDescription = "شعار SARIB TV",
+                        contentDescription = "شعار TOTTI",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(30.dp)
@@ -180,7 +180,7 @@ fun SaribTopHeader(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "SARIB",
+                        text = "TOTTI",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = SaribTextPrimary
@@ -480,9 +480,9 @@ private fun HeroStandardSliderContent(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0x440F141C),
-                            Color(0x660F141C),
-                            Color(0xEE0F141C)
+                            Color(0x440A0A0D),
+                            Color(0x660A0A0D),
+                            Color(0xEE0A0A0D)
                         )
                     )
                 )
@@ -500,7 +500,7 @@ private fun HeroStandardSliderContent(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xCC171E29))
+                    .background(Color(0xCC14141B))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -530,7 +530,7 @@ private fun HeroStandardSliderContent(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color(0xAA171E29))
+                        .background(Color(0xAA14141B))
                 ) {
                     Icon(
                         imageVector = if (isMuted) Icons.Default.VolumeOff else Icons.Default.VolumeUp,
@@ -637,9 +637,9 @@ private fun HeroMatchSliderContent(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0x990F141C),
-                            Color(0xBB0F141C),
-                            Color(0xF50F141C)
+                            Color(0x990A0A0D),
+                            Color(0xBB0A0A0D),
+                            Color(0xF50A0A0D)
                         )
                     )
                 )
@@ -660,7 +660,7 @@ private fun HeroMatchSliderContent(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xCC171E29))
+                        .background(Color(0xCC14141B))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -697,7 +697,7 @@ private fun HeroMatchSliderContent(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (item.isLive) SaribLiveRed else Color(0xCC171E29))
+                        .background(if (item.isLive) SaribLiveRed else Color(0xCC14141B))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
