@@ -279,16 +279,25 @@ class SaribRepository(private val context: Context) {
                     }
                 }
 
-                // 2. VOD & Series Categories (Immediate Progressive Push)
+                // 2. VOD & Series Categories + Initial Streams (Immediate Progressive Push)
                 launch {
                     try {
                         val customMovieCats = firebaseStreamManager.fetchCustomMovieCategories()
                         if (customMovieCats.isNotEmpty()) {
                             dao.insertCategories(customMovieCats.map { it.toEntity() })
                         }
+                        val customMovies = firebaseStreamManager.fetchCustomMovies(currentRemoteConfig.moviesApiUrl)
+                        if (customMovies.isNotEmpty()) {
+                            dao.insertMediaItems(customMovies.map { it.toEntity() })
+                        }
                         vodXtreamClient.fetchVodCategories(batchSize = 50) { bCats ->
                             if (bCats.isNotEmpty()) {
                                 dao.insertCategories(bCats.map { it.toEntity() })
+                            }
+                        }
+                        vodXtreamClient.fetchVodStreams(categoryId = null, batchSize = 50) { bMovies ->
+                            if (bMovies.isNotEmpty()) {
+                                dao.insertMediaItems(bMovies.map { it.toEntity() })
                             }
                         }
                         seriesXtreamClient.fetchSeriesCategories(batchSize = 50) { bCats ->
@@ -296,8 +305,13 @@ class SaribRepository(private val context: Context) {
                                 dao.insertCategories(bCats.map { it.toEntity() })
                             }
                         }
+                        seriesXtreamClient.fetchSeries(categoryId = null, batchSize = 50) { bSeries ->
+                            if (bSeries.isNotEmpty()) {
+                                dao.insertMediaItems(bSeries.map { it.toEntity() })
+                            }
+                        }
                     } catch (e: Exception) {
-                        Log.w("SaribRepository", "VOD/Series progressive categories sync error: ${e.message}")
+                        Log.w("SaribRepository", "VOD/Series progressive sync error: ${e.message}")
                     }
                 }
 
