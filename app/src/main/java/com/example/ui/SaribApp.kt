@@ -144,10 +144,10 @@ fun SaribApp(
 
     val openTelegram: () -> Unit = {
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/sarib_tv"))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/Jookerrr98"))
             context.startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "SARIB TV Official Channel: @sarib_tv", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "TOTTI Official Channel: @Jookerrr98", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -189,7 +189,7 @@ fun SaribApp(
                         (context as? android.app.Activity)?.finish()
                     } else {
                         lastBackPressTime = currentTime
-                        Toast.makeText(context, "اضغط مرة أخرى للخروج من SARIB TV", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "اضغط مرة أخرى للخروج من TOTTI TV", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
