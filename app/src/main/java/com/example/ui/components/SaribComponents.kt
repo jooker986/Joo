@@ -1471,15 +1471,16 @@ fun MediaCardItem(
 ) {
     val displayImageUrl = item.posterUrl.ifBlank { item.backdropUrl }
     var isFocused by remember { mutableStateOf(false) }
+    val hasRating = item.rating.isNotBlank() && item.rating != "0" && item.rating != "0.0"
 
     Card(
         modifier = modifier
-            .width(130.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .width(134.dp)
+            .clip(RoundedCornerShape(14.dp))
             .border(
-                width = 1.dp,
+                width = if (isFocused) 1.5.dp else 1.dp,
                 color = if (isFocused) SaribCyanAccent else SaribCardBorderSubtle,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(14.dp)
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -1498,127 +1499,156 @@ fun MediaCardItem(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = androidx.compose.material3.ripple(bounded = true, color = SaribCyanAccent)
             ) { onClick(item) },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isFocused) SaribCardBgSecondary else SaribCardBg
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(198.dp)
+                .background(SaribDarkSurface)
+        ) {
+            if (displayImageUrl.isNotBlank()) {
+                AsyncImage(
+                    model = displayImageUrl,
+                    contentDescription = item.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0xFF7F1D1D), Color(0xFF1A1A24), Color(0xFF0A0A0D))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Movie,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.65f),
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+            }
+
+            // Smooth Gradient Overlay
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(175.dp)
-                    .background(SaribDarkSurface)
-            ) {
-                if (displayImageUrl.isNotBlank()) {
-                    AsyncImage(
-                        model = displayImageUrl,
-                        contentDescription = item.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(id = R.drawable.hero_lost_town),
-                        contentDescription = item.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                if (item.isTop) {
-                    val badgeColor = when (item.topRank) {
-                        "01" -> SaribTop01
-                        "02" -> SaribTop02
-                        else -> SaribTop03
-                    }
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(6.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(badgeColor)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "TOP ${item.topRank}",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 9.sp
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.0f to Color(0x44000000),
+                                0.30f to Color.Transparent,
+                                0.65f to Color(0x44000000),
+                                1.0f to Color(0xF50A0A0D)
                             )
                         )
-                    }
-                } else if (item.rating.isNotBlank() && item.rating != "0.0") {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(6.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xBB000000))
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "⭐", fontSize = 9.sp)
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text(
-                                text = item.rating,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = SaribGoldRating,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 10.sp
-                                )
-                            )
-                        }
-                    }
-                }
+                    )
+            )
 
-                if (onFavoriteToggle != null) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(6.dp)
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(Color(0x99000000))
-                            .clickable { onFavoriteToggle(item) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "المفضلة",
-                            tint = if (item.isFavorite) SaribLiveRed else Color.White,
-                            modifier = Modifier.size(14.dp)
+            // Top Badge (TOP or Rating)
+            if (item.isTop) {
+                val badgeColor = when (item.topRank) {
+                    "01" -> SaribTop01
+                    "02" -> SaribTop02
+                    else -> SaribTop03
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(badgeColor)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "TOP ${item.topRank}",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp
+                        )
+                    )
+                }
+            } else if (hasRating) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xCC0E0E13))
+                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "⭐", fontSize = 9.sp)
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = item.rating.take(3),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = SaribGoldRating,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp
+                            )
                         )
                     }
                 }
             }
 
-            // Clean Title Bar Below Poster
+            if (onFavoriteToggle != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xAA0E0E13))
+                        .clickable { onFavoriteToggle(item) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "المفضلة",
+                        tint = if (item.isFavorite) SaribLiveRed else Color.White,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+
+            // Bottom Title + Year + Genre on Poster
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .align(Alignment.BottomStart)
                     .padding(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        color = if (isFocused) SaribCyanAccent else SaribTextPrimary,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
                 if (item.year.isNotBlank()) {
                     Text(
                         text = item.year,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = SaribTextMuted,
-                            fontSize = 10.sp
-                        ),
-                        maxLines = 1
+                            color = SaribCyanAccent,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     )
                 }
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = if (isFocused) SaribCyanAccent else Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
