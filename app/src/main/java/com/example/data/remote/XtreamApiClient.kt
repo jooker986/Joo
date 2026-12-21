@@ -16,9 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 class XtreamApiClient(
-    var serverHost: String = "http://cliccck52258.club:2082",
-    var username: String = "khaledsliman",
-    var password: String = "755246419856"
+    var serverHost: String = "http://85.137.57.242",
+    var username: String = "6590771499877914",
+    var password: String = "8198837786139036"
 ) {
     companion object {
         private val sharedClient = OkHttpClient.Builder()
@@ -27,8 +27,8 @@ class XtreamApiClient(
                 maxRequests = 64
                 maxRequestsPerHost = 16
             })
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
 
@@ -89,13 +89,13 @@ class XtreamApiClient(
             val url = "${getBaseUrl()}&action=get_live_categories"
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<ChannelCategory>()
             val currentBatch = mutableListOf<ChannelCategory>()
-            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D", "#F59E0B")
+            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D")
 
             for (i in 0 until jsonArray.length()) {
                 val obj = jsonArray.getJSONObject(i)
@@ -144,13 +144,13 @@ class XtreamApiClient(
             val url = "${getBaseUrl()}&action=get_vod_categories"
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<ChannelCategory>()
             val currentBatch = mutableListOf<ChannelCategory>()
-            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D", "#F59E0B")
+            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D")
 
             for (i in 0 until jsonArray.length()) {
                 val obj = jsonArray.getJSONObject(i)
@@ -199,13 +199,13 @@ class XtreamApiClient(
             val url = "${getBaseUrl()}&action=get_series_categories"
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<ChannelCategory>()
             val currentBatch = mutableListOf<ChannelCategory>()
-            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D", "#F59E0B")
+            val colors = listOf("#E50914", "#B91C1C", "#DC2626", "#991B1B", "#7F1D1D")
 
             for (i in 0 until jsonArray.length()) {
                 val obj = jsonArray.getJSONObject(i)
@@ -260,8 +260,8 @@ class XtreamApiClient(
             }
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<ChannelItem>()
@@ -334,8 +334,8 @@ class XtreamApiClient(
             }
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<MediaItem>()
@@ -359,7 +359,7 @@ class XtreamApiClient(
                         posterUrl = icon,
                         backdropUrl = icon,
                         type = ContentType.MOVIE,
-                        year = "2024",
+                        year = "2026",
                         rating = if (rating.isNotBlank() && rating != "0") rating.take(3) else "8.7",
                         genre = if (catId.isNotBlank()) "vod_$catId" else "أفلام سينما",
                         description = "مشاهدة مباشرة بدقة عالية عبر TOTTI TV",
@@ -410,8 +410,8 @@ class XtreamApiClient(
             }
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
-            if (jsonStr.isBlank() || !jsonStr.startsWith("[")) return@withContext emptyList()
+            val jsonStr = response.body?.string().orEmpty()
+            if (jsonStr.isBlank()) return@withContext emptyList()
 
             val jsonArray = JSONArray(jsonStr)
             val list = mutableListOf<MediaItem>()
@@ -425,7 +425,7 @@ class XtreamApiClient(
                 val cover = obj.optString("cover", "")
                 val plot = obj.optString("plot", "مسلسل درامي حصري على TOTTI TV")
                 val rating = obj.optString("rating", "8.9")
-                val releaseDate = obj.optString("releaseDate", "2024")
+                val releaseDate = obj.optString("releaseDate", "2026")
                 val rawGenre = obj.optString("genre", "دراما / تشويق")
                 val catId = obj.optString("category_id", cleanCatId ?: "")
 
@@ -437,7 +437,7 @@ class XtreamApiClient(
                         posterUrl = cover,
                         backdropUrl = cover,
                         type = if (rawGenre.contains("أنمي", ignoreCase = true) || name.contains("anime", ignoreCase = true)) ContentType.ANIME else ContentType.SERIES,
-                        year = releaseDate.take(4).ifEmpty { "2024" },
+                        year = releaseDate.take(4).ifEmpty { "2026" },
                         rating = if (rating.isNotBlank() && rating != "0") rating.take(3) else "8.9",
                         genre = if (catId.isNotBlank()) "series_$catId" else rawGenre.ifEmpty { "مسلسل حصري" },
                         description = plot,
@@ -483,7 +483,7 @@ class XtreamApiClient(
             val url = "${getBaseUrl()}&action=get_series_info&series_id=$cleanId"
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
-            val jsonStr = response.body?.string().orEmpty().trim()
+            val jsonStr = response.body?.string().orEmpty()
             if (jsonStr.isBlank() || !jsonStr.startsWith("{")) return@withContext null
 
             val rootObj = org.json.JSONObject(jsonStr)
@@ -496,7 +496,7 @@ class XtreamApiClient(
             } else cover
             val plot = infoObj?.optString("plot", "") ?: ""
             val genre = infoObj?.optString("genre", "دراما") ?: ""
-            val releaseDate = infoObj?.optString("releaseDate", "2024") ?: "2024"
+            val releaseDate = infoObj?.optString("releaseDate", "2026") ?: "2026"
             val rating = infoObj?.optString("rating", "8.9") ?: "8.9"
 
             val seasonsMap = mutableMapOf<Int, MutableList<com.example.data.model.EpisodeItem>>()
