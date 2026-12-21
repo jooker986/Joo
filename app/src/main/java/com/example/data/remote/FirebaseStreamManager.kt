@@ -18,38 +18,38 @@ import com.example.util.M3uPlaylistParser
 import com.example.util.ParsedM3uResult
 
 data class XtreamAccount(
-    val serverHost: String = "http://cliccck52258.club:2082",
-    val username: String = "khaledsliman",
-    val password: String = "755246419856",
+    val serverHost: String = "http://85.137.57.242",
+    val username: String = "6590771499877914",
+    val password: String = "8198837786139036",
     val name: String = "الافتراضي"
 )
 
 data class RemoteStreamConfig(
-    val serverHost: String = "http://cliccck52258.club:2082",
-    val username: String = "khaledsliman",
-    val password: String = "755246419856",
+    val serverHost: String = "http://85.137.57.242",
+    val username: String = "6590771499877914",
+    val password: String = "8198837786139036",
     val seriesAccount: XtreamAccount = XtreamAccount(
-        serverHost = "http://cliccck52258.club:2082",
-        username = "khaledsliman",
-        password = "755246419856",
+        serverHost = "http://85.137.57.242",
+        username = "6590771499877914",
+        password = "8198837786139036",
         name = "حساب المسلسلات"
     ),
     val vodAccount: XtreamAccount = XtreamAccount(
-        serverHost = "http://cliccck52258.club:2082",
-        username = "khaledsliman",
-        password = "755246419856",
+        serverHost = "http://85.137.57.242",
+        username = "6590771499877914",
+        password = "8198837786139036",
         name = "حساب الأفلام"
     ),
     val liveXtreamAccount: XtreamAccount = XtreamAccount(
-        serverHost = "http://cliccck52258.club:2082",
-        username = "khaledsliman",
-        password = "755246419856",
+        serverHost = "http://85.137.57.242",
+        username = "6590771499877914",
+        password = "8198837786139036",
         name = "حساب القنوات المباشرة"
     ),
     val animeAccount: XtreamAccount = XtreamAccount(
-        serverHost = "http://cliccck52258.club:2082",
-        username = "khaledsliman",
-        password = "755246419856",
+        serverHost = "http://85.137.57.242",
+        username = "6590771499877914",
+        password = "8198837786139036",
         name = "حساب الأنمي"
     ),
     val isAnimeXtreamEnabled: Boolean = true,
@@ -72,7 +72,7 @@ data class RemoteStreamConfig(
     val telegramLink: String = "https://t.me/sarib_tv",
     val heroTitle: String = "بلدة الضياع S1-S4",
     val heroSubtitle: String = "مسلسل • دراما • رعب • أحجية",
-    val heroStreamUrl: String = "http://cliccck52258.club:2082/series/khaledsliman/755246419856/1.mp4"
+    val heroStreamUrl: String = "http://85.137.57.242/series/6590771499877914/8198837786139036/1.mp4"
 )
 
 data class RemoteM3uSource(
@@ -139,9 +139,9 @@ class FirebaseStreamManager(private val context: Context) {
 
                 if (docSnapshot != null && docSnapshot.exists()) {
                     Log.i(TAG, "Loaded stream configuration from Firebase Firestore.")
-                    val serverHost = docSnapshot.getString("server_host") ?: "http://cliccck52258.club:2082"
-                    val username = docSnapshot.getString("username") ?: "khaledsliman"
-                    val password = docSnapshot.getString("password") ?: "755246419856"
+                    val serverHost = docSnapshot.getString("server_host") ?: "http://85.137.57.242"
+                    val username = docSnapshot.getString("username") ?: "6590771499877914"
+                    val password = docSnapshot.getString("password") ?: "8198837786139036"
 
                     val seriesHost = docSnapshot.getString("series_server_host") ?: docSnapshot.getString("series_host") ?: serverHost
                     val seriesUser = docSnapshot.getString("series_username") ?: docSnapshot.getString("series_user") ?: username
@@ -206,7 +206,7 @@ class FirebaseStreamManager(private val context: Context) {
                         telegramLink = docSnapshot.getString("telegram_link") ?: "https://t.me/sarib_tv",
                         heroTitle = docSnapshot.getString("hero_title") ?: "بلدة الضياع S1-S4",
                         heroSubtitle = docSnapshot.getString("hero_subtitle") ?: "مسلسل • دراما • رعب • أحجية",
-                        heroStreamUrl = docSnapshot.getString("hero_stream_url") ?: "http://cliccck52258.club:2082/series/khaledsliman/755246419856/1.mp4"
+                        heroStreamUrl = docSnapshot.getString("hero_stream_url") ?: "http://85.137.57.242/series/6590771499877914/8198837786139036/1.mp4"
                     )
                 }
 
@@ -414,10 +414,10 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Dedicated method to fetch the dynamic Matches schedule JSON URL directly from Firebase.
-     * Paths supported:
-     * - Firestore: 'matches_config/main_config' (matches_json_url, url), 'stream_config/main_config' (matches_json_url)
-     * - RTDB: '/matches_json_url.json', '/matches_url.json', '/stream_config/matches_json_url.json', '/matches_config/url.json'
+- Dedicated method to fetch the dynamic Matches schedule JSON URL directly from Firebase.
+- Paths supported:
+- - Firestore: 'matches_config/main_config' (matches_json_url, url), 'stream_config/main_config' (matches_json_url)
+- - RTDB: '/matches_json_url.json', '/matches_url.json', '/stream_config/matches_json_url.json', '/matches_config/url.json'
      */
     suspend fun fetchMatchesJsonUrlFromFirebase(): String = withContext(Dispatchers.IO) {
         // 1. Try Firebase Firestore
@@ -475,7 +475,7 @@ class FirebaseStreamManager(private val context: Context) {
     )
 
     /**
-     * Fetches live match results feed from stream_config/match_results_api_url
+- Fetches live match results feed from stream_config/match_results_api_url
      */
     suspend fun fetchMatchResultsFeed(url: String): Map<String, MatchResultFeedItem> = withContext(Dispatchers.IO) {
         val resultMap = mutableMapOf<String, MatchResultFeedItem>()
@@ -517,7 +517,7 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches app_control (maintenance mode, min version, update url)
+- Fetches app_control (maintenance mode, min version, update url)
      */
     suspend fun fetchAppControl(): com.example.data.model.AppControlConfig = withContext(Dispatchers.IO) {
         try {
@@ -545,7 +545,7 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches popup dialog configuration from /popup.json
+- Fetches popup dialog configuration from /popup.json
      */
     suspend fun fetchPopup(): com.example.data.model.PopupConfig = withContext(Dispatchers.IO) {
         try {
@@ -577,8 +577,8 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches custom Xtream accounts assigned to specific series categories.
-     * Path in Firebase: Firestore collection 'series_categories_accounts' or RTDB '/series_categories_accounts.json'.
+- Fetches custom Xtream accounts assigned to specific series categories.
+- Path in Firebase: Firestore collection 'series_categories_accounts' or RTDB '/series_categories_accounts.json'.
      */
     suspend fun fetchSeriesCategoriesAccounts(): Map<String, XtreamAccount> = withContext(Dispatchers.IO) {
         val map = mutableMapOf<String, XtreamAccount>()
@@ -636,8 +636,8 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches custom Xtream accounts assigned to specific movie categories or dedicated movie server.
-     * Path in Firebase: Firestore collection 'vod_categories_accounts' or RTDB '/vod_categories_accounts.json'.
+- Fetches custom Xtream accounts assigned to specific movie categories or dedicated movie server.
+- Path in Firebase: Firestore collection 'vod_categories_accounts' or RTDB '/vod_categories_accounts.json'.
      */
     suspend fun fetchVodCategoriesAccounts(): Map<String, XtreamAccount> = withContext(Dispatchers.IO) {
         val map = mutableMapOf<String, XtreamAccount>()
@@ -695,8 +695,8 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches dynamic sliders and match sliders from Firebase Firestore ('sliders', 'match_sliders')
-     * and Realtime Database paths ('/sliders.json', '/match_sliders.json').
+- Fetches dynamic sliders and match sliders from Firebase Firestore ('sliders', 'match_sliders')
+- and Realtime Database paths ('/sliders.json', '/match_sliders.json').
      */
     suspend fun fetchSliders(): List<HeroBannerItem> = withContext(Dispatchers.IO) {
         val resultList = mutableListOf<HeroBannerItem>()
@@ -1487,8 +1487,8 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches custom channels dynamically from an external Channels API endpoint.
-     * Path configured via 'channels_api_url' in Firebase with 'channels_api_enabled' toggle.
+- Fetches custom channels dynamically from an external Channels API endpoint.
+- Path configured via 'channels_api_url' in Firebase with 'channels_api_enabled' toggle.
      */
     suspend fun fetchChannelsFromApi(apiUrl: String): List<com.example.data.model.ChannelItem> = withContext(Dispatchers.IO) {
         val list = mutableListOf<com.example.data.model.ChannelItem>()
@@ -1572,7 +1572,7 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches News articles from Firebase (Firestore & RTDB) and external News API.
+- Fetches News articles from Firebase (Firestore & RTDB) and external News API.
      */
     suspend fun fetchNews(apiUrl: String = ""): List<com.example.data.model.NewsArticle> = withContext(Dispatchers.IO) {
         val resultList = mutableListOf<com.example.data.model.NewsArticle>()
@@ -1783,7 +1783,7 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches manual matches configured directly from Firebase (RTDB & Firestore).
+- Fetches manual matches configured directly from Firebase (RTDB & Firestore).
      */
     suspend fun fetchManualMatches(): List<com.example.data.model.MatchItem> = withContext(Dispatchers.IO) {
         val list = mutableListOf<com.example.data.model.MatchItem>()
@@ -1978,8 +1978,8 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Fetches match stream overrides from Firebase to link manual stream URLs
-     * and servers (server1-5) to API matches by match index (1, 2, 3...), match ID, or team names.
+- Fetches match stream overrides from Firebase to link manual stream URLs
+- and servers (server1-5) to API matches by match index (1, 2, 3...), match ID, or team names.
      */
     suspend fun fetchMatchStreamOverrides(): List<com.example.data.model.MatchStreamOverride> = withContext(Dispatchers.IO) {
         val list = mutableListOf<com.example.data.model.MatchStreamOverride>()
@@ -2095,9 +2095,9 @@ class FirebaseStreamManager(private val context: Context) {
     }
 
     /**
-     * Remote API key fetcher specifically for Football / Matches data.
-     * Checks Firestore 'matches_config/main_config', 'stream_config/main_config',
-     * RTDB '/matches_config.json', '/api_football_key.json', '/football_api_key.json', '/matches_api_key.json'.
+- Remote API key fetcher specifically for Football / Matches data.
+- Checks Firestore 'matches_config/main_config', 'stream_config/main_config',
+- RTDB '/matches_config.json', '/api_football_key.json', '/football_api_key.json', '/matches_api_key.json'.
      */
     suspend fun fetchMatchesApiKey(): String? = withContext(Dispatchers.IO) {
         // 1. Try Firestore
