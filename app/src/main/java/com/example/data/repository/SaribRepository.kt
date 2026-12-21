@@ -276,27 +276,45 @@ class SaribRepository(private val context: Context) {
                     }
                 }
 
-                // 2. VOD & Series from Albasha API (Immediate Progressive Push)
+                // 2. VOD Movies from High-quality films.m3u8 (GitHub Raw)
                 launch {
                     try {
-                        val albMovieCats = albashaClient.fetchMovieCategories()
-                        if (albMovieCats.isNotEmpty()) {
-                            dao.insertCategories(albMovieCats.map { it.toEntity() })
-                        }
-                        val albMovies = albashaClient.fetchMovies(offset = 0, limit = 90)
-                        if (albMovies.isNotEmpty()) {
-                            dao.insertMediaItems(albMovies.map { it.toEntity() })
-                        }
-                        val albSeriesCats = albashaClient.fetchSeriesCategories()
-                        if (albSeriesCats.isNotEmpty()) {
-                            dao.insertCategories(albSeriesCats.map { it.toEntity() })
-                        }
-                        val albSeries = albashaClient.fetchSeries(offset = 0, limit = 90)
-                        if (albSeries.isNotEmpty()) {
-                            dao.insertMediaItems(albSeries.map { it.toEntity() })
+                        val moviesM3uUrl = "https://raw.githubusercontent.com/azalkmzc-lab/sarib-TV-2/refs/heads/main/High-quality%20films.m3u8"
+                        com.example.util.M3uPlaylistParser.parseFromUrlStreaming(
+                            playlistUrl = moviesM3uUrl,
+                            defaultGroupName = "أفلام عالية الجودة",
+                            batchSize = 50
+                        ) { bCats, bChs, bMCats, bMovs ->
+                            if (bMCats.isNotEmpty()) {
+                                dao.insertCategories(bMCats.map { it.toEntity() })
+                            }
+                            if (bMovs.isNotEmpty()) {
+                                dao.insertMediaItems(bMovs.map { it.toEntity() })
+                            }
+                            if (bMovs.isEmpty() && bChs.isNotEmpty()) {
+                                val asMovies = bChs.mapIndexed { idx, ch ->
+                                    MediaItem(
+                                        id = "m3u_hq_${ch.id}_$idx",
+                                        title = ch.name,
+                                        posterUrl = ch.logoUrl,
+                                        backdropUrl = ch.logoUrl,
+                                        type = ContentType.MOVIE,
+                                        year = "2026",
+                                        rating = "8.5",
+                                        genre = ch.categoryName.ifBlank { "أفلام عالية الجودة" },
+                                        description = "مشاهدة مباشرة عبر TOTTI TV",
+                                        duration = "120 دقيقة",
+                                        streamUrl = ch.streamUrl,
+                                        isTop = idx < 10,
+                                        topRank = String.format("%02d", idx + 1),
+                                        isFavorite = false
+                                    )
+                                }
+                                dao.insertMediaItems(asMovies.map { it.toEntity() })
+                            }
                         }
                     } catch (e: Exception) {
-                        Log.w("SaribRepository", "Albasha VOD/Series sync error: ${e.message}")
+                        Log.w("SaribRepository", "High-quality films.m3u8 sync error: ${e.message}")
                     }
                 }
 
@@ -573,19 +591,44 @@ class SaribRepository(private val context: Context) {
             if (localMovies.isNotEmpty()) {
                 val mapped = localMovies.map { it.toModel() }
                 onBatchLoaded(mapped)
+                return@withContext mapped
             }
 
-            val groupParam = if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_movies") null else cleanCatId
-            val albMovies = albashaClient.fetchMovies(groupTitle = groupParam, offset = 0, limit = 100)
-            if (albMovies.isNotEmpty()) {
-                dao.insertMediaItems(albMovies.map { it.toEntity() })
-                onBatchLoaded(albMovies)
-                return@withContext albMovies
+            val moviesM3uUrl = "https://raw.githubusercontent.com/azalkmzc-lab/sarib-TV-2/refs/heads/main/High-quality%20films.m3u8"
+            val result = mutableListOf<MediaItem>()
+            com.example.util.M3uPlaylistParser.parseFromUrlStreaming(
+                playlistUrl = moviesM3uUrl,
+                defaultGroupName = "أفلام عالية الجودة",
+                batchSize = 50
+            ) { _, bChs, bMCats, bMovs ->
+                if (bMCats.isNotEmpty()) {
+                    dao.insertCategories(bMCats.map { it.toEntity() })
+                }
+                val items = if (bMovs.isNotEmpty()) bMovs else bChs.mapIndexed { idx, ch ->
+                    MediaItem(
+                        id = "m3u_hq_${ch.id}_$idx",
+                        title = ch.name,
+                        posterUrl = ch.logoUrl,
+                        backdropUrl = ch.logoUrl,
+                        type = ContentType.MOVIE,
+                        year = "2026",
+                        rating = "8.5",
+                        genre = ch.categoryName.ifBlank { "أفلام عالية الجودة" },
+                        description = "مشاهدة مباشرة عبر TOTTI TV",
+                        duration = "120 دقيقة",
+                        streamUrl = ch.streamUrl,
+                        isTop = idx < 10,
+                        topRank = String.format("%02d", idx + 1),
+                        isFavorite = false
+                    )
+                }
+                if (items.isNotEmpty()) {
+                    dao.insertMediaItems(items.map { it.toEntity() })
+                    result.addAll(items)
+                    onBatchLoaded(items)
+                }
             }
-
-            if (localMovies.isNotEmpty()) {
-                return@withContext localMovies.map { it.toModel() }
-            }
+            if (result.isNotEmpty()) return@withContext result
 
             emptyList()
         } catch (e: Exception) {
@@ -609,20 +652,11 @@ class SaribRepository(private val context: Context) {
                 }
             }
             if (localSeries.isNotEmpty()) {
-                onBatchLoaded(localSeries.map { it.toModel() })
+                val mapped = localSeries.map { it.toModel() }
+                onBatchLoaded(mapped)
+                return@withContext mapped
             }
 
-            val groupParam = if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_series") null else cleanCatId
-            val albSeries = albashaClient.fetchSeries(groupTitle = groupParam, offset = 0, limit = 100)
-            if (albSeries.isNotEmpty()) {
-                dao.insertMediaItems(albSeries.map { it.toEntity() })
-                onBatchLoaded(albSeries)
-                return@withContext albSeries
-            }
-
-            if (localSeries.isNotEmpty()) {
-                return@withContext localSeries.map { it.toModel() }
-            }
             emptyList()
         } catch (e: Exception) {
             Log.e("SaribRepository", "Error fetching series for category $categoryId: ${e.message}", e)
