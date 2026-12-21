@@ -23,8 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.data.local.WatchHistoryEntity
 import com.example.data.model.ChannelCategory
+import com.example.data.model.ContentType
 import com.example.data.model.MediaItem
 import com.example.ui.components.LargeChannelCategoryCard
 import com.example.ui.components.SaribBottomNav
@@ -58,6 +61,7 @@ import com.example.ui.theme.SaribCardBg
 import com.example.ui.theme.SaribCardBorderSubtle
 import com.example.ui.theme.SaribCyanAccent
 import com.example.ui.theme.SaribElectricBlue
+import com.example.ui.theme.SaribGoldRating
 import com.example.ui.theme.SaribTextMuted
 import com.example.ui.theme.SaribTextPrimary
 import com.example.ui.theme.SaribTextSecondary
@@ -122,11 +126,11 @@ fun EntertainmentScreen(
                 .fillMaxSize()
                 .then(paddingModifier)
                 .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(bottom = if (showBars) 88.dp else 80.dp)
+            contentPadding = PaddingValues(bottom = if (showBars) 92.dp else 80.dp)
         ) {
-            // Header Title + Count Badge (like XTV "المسلسلات | 4599 مسلسل")
+            // Header Title + Count Badge
             item {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -138,7 +142,7 @@ fun EntertainmentScreen(
                         Box(
                             modifier = Modifier
                                 .width(4.dp)
-                                .height(24.dp)
+                                .height(26.dp)
                                 .clip(RoundedCornerShape(2.dp))
                                 .background(SaribCyanAccent)
                         )
@@ -146,7 +150,7 @@ fun EntertainmentScreen(
                         Text(
                             text = headerTitle,
                             style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = SaribTextPrimary
                             )
                         )
@@ -154,21 +158,21 @@ fun EntertainmentScreen(
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(18.dp))
                             .background(SaribCardBg)
-                            .border(1.dp, SaribCardBorderSubtle, RoundedCornerShape(16.dp))
+                            .border(1.dp, SaribCyanAccent.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
                             .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
                         Text(
                             text = countBadge,
                             style = MaterialTheme.typography.labelMedium.copy(
-                                color = SaribTextSecondary,
-                                fontWeight = FontWeight.SemiBold
+                                color = SaribTextPrimary,
+                                fontWeight = FontWeight.Bold
                             )
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
             }
 
             // Pill Category Filter Row
@@ -181,12 +185,22 @@ fun EntertainmentScreen(
                         val isSelected = selectedFilterIndex == index
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(if (isSelected) SaribElectricBlue else SaribCardBg)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(
+                                    if (isSelected) {
+                                        Brush.horizontalGradient(
+                                            listOf(SaribElectricBlue, Color(0xFFB91C1C))
+                                        )
+                                    } else {
+                                        Brush.horizontalGradient(
+                                            listOf(SaribCardBg, SaribCardBg)
+                                        )
+                                    }
+                                )
                                 .border(
                                     width = 1.dp,
                                     color = if (isSelected) Color.Transparent else SaribCardBorderSubtle,
-                                    shape = RoundedCornerShape(20.dp)
+                                    shape = RoundedCornerShape(22.dp)
                                 )
                                 .clickable { selectedFilterIndex = index }
                                 .padding(horizontal = 18.dp, vertical = 8.dp)
@@ -194,7 +208,7 @@ fun EntertainmentScreen(
                             Text(
                                 text = filterTabs[index],
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    color = if (isSelected) Color.White else SaribTextPrimary,
+                                    color = if (isSelected) Color.White else SaribTextSecondary,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                             )
@@ -219,13 +233,25 @@ fun EntertainmentScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(32.dp),
+                            .padding(vertical = 48.dp, horizontal = 24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "جاري تحميل المحتوى من السيرفر...",
-                            style = MaterialTheme.typography.bodyMedium.copy(color = SaribTextMuted)
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Default.Movie,
+                                contentDescription = null,
+                                tint = SaribCyanAccent.copy(alpha = 0.6f),
+                                modifier = Modifier.size(44.dp)
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = "جاري تحميل المحتوى من السيرفر...",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = SaribTextMuted,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
                     }
                 }
             } else {
@@ -236,10 +262,10 @@ fun EntertainmentScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         rowItems.forEach { media ->
-                            XtvPosterGridCard(
+                            TottiPosterGridCard(
                                 item = media,
                                 onClick = { onMediaClick(media) },
                                 onFavoriteToggle = onFavoriteToggle,
@@ -282,24 +308,32 @@ fun EntertainmentScreen(
 }
 
 @Composable
-private fun XtvPosterGridCard(
+private fun TottiPosterGridCard(
     item: MediaItem,
     onClick: () -> Unit,
     onFavoriteToggle: ((MediaItem) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val imageUrl = item.posterUrl.ifBlank { item.backdropUrl }
+    val typeLabel = when (item.type) {
+        ContentType.SERIES -> "مسلسل"
+        ContentType.ANIME -> "أنمي"
+        else -> "فيلم"
+    }
+    val hasRating = item.rating.isNotBlank() && item.rating != "0" && item.rating != "0.0"
 
     Card(
         modifier = modifier
-            .aspectRatio(0.68f)
+            .aspectRatio(0.66f)
             .clip(RoundedCornerShape(14.dp))
             .border(1.dp, SaribCardBorderSubtle, RoundedCornerShape(14.dp))
             .clickable { onClick() },
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = SaribCardBg)
+        colors = CardDefaults.cardColors(containerColor = SaribCardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // 1. Full Poster Image
             if (imageUrl.isNotBlank()) {
                 AsyncImage(
                     model = imageUrl,
@@ -313,36 +347,69 @@ private fun XtvPosterGridCard(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color(0xFF7F1D1D), Color(0xFF14141B))
+                                listOf(Color(0xFF7F1D1D), Color(0xFF1A1A24), Color(0xFF0A0A0D))
                             )
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Movie,
+                        imageVector = if (item.type == ContentType.SERIES) Icons.Default.Tv else Icons.Default.Movie,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.7f),
-                        modifier = Modifier.size(32.dp)
+                        tint = Color.White.copy(alpha = 0.65f),
+                        modifier = Modifier.size(34.dp)
                     )
                 }
             }
 
-            // Bottom dark gradient for text readability
+            // 2. Smooth Dark Gradient Overlay (Top subtle + Bottom strong)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                Color.Transparent,
-                                Color(0x33000000),
-                                Color(0xEE0A0A0D)
+                            colorStops = arrayOf(
+                                0.0f to Color(0x55000000),
+                                0.25f to Color.Transparent,
+                                0.55f to Color(0x33000000),
+                                0.80f to Color(0xCC0A0A0D),
+                                1.0f to Color(0xFA0A0A0D)
                             )
                         )
                     )
             )
 
-            // Favorite Star Button (Top Right)
+            // 3. Top Start: Rating Badge
+            if (hasRating) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(Color(0xCC0E0E13))
+                        .border(0.5.dp, SaribGoldRating.copy(alpha = 0.5f), RoundedCornerShape(7.dp))
+                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = SaribGoldRating,
+                            modifier = Modifier.size(10.dp)
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = item.rating.take(3),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 9.sp
+                            )
+                        )
+                    }
+                }
+            }
+
+            // 4. Top End: Favorite Star Button
             if (onFavoriteToggle != null) {
                 Box(
                     modifier = Modifier
@@ -350,48 +417,92 @@ private fun XtvPosterGridCard(
                         .padding(6.dp)
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(Color(0x88000000))
+                        .background(Color(0xAA0E0E13))
                         .clickable { onFavoriteToggle(item) },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (item.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                         contentDescription = "المفضلة",
-                        tint = if (item.isFavorite) Color(0xFFFBBF24) else Color.White,
-                        modifier = Modifier.size(16.dp)
+                        tint = if (item.isFavorite) SaribGoldRating else Color.White,
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
 
-            // Bottom Genre + Title
+            // 5. Bottom Metadata: Type + Year + Genre + Title
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomStart)
                     .padding(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                if (item.genre.isNotBlank()) {
-                    Text(
-                        text = item.genre,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = SaribCyanAccent,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(SaribElectricBlue.copy(alpha = 0.9f))
+                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                    ) {
+                        Text(
+                            text = typeLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = Color.White,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                    if (item.year.isNotBlank()) {
+                        Text(
+                            text = item.year,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = Color.White.copy(alpha = 0.85f),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(3.dp))
+
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.labelMedium.copy(
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp
                     ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                if (item.duration.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = SaribCyanAccent,
+                            modifier = Modifier.size(10.dp)
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = item.duration,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = SaribTextSecondary,
+                                fontSize = 8.sp
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
     }
