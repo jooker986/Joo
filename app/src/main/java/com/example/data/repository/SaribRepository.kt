@@ -16,6 +16,7 @@ import com.example.data.model.MatchItem
 import com.example.data.model.MatchStreamOverride
 import com.example.data.model.MediaItem
 import com.example.data.model.NewsArticle
+import com.example.data.remote.AlbashaApiClient
 import com.example.data.remote.FirebaseStreamManager
 import com.example.data.remote.MatchesApiClient
 import com.example.data.remote.RemoteStreamConfig
@@ -42,6 +43,7 @@ class SaribRepository(private val context: Context) {
 
     private val firebaseStreamManager = FirebaseStreamManager(context)
     private var currentRemoteConfig = RemoteStreamConfig()
+    private val albashaClient = AlbashaApiClient()
 
     private val xtreamClient = XtreamApiClient(
         serverHost = currentRemoteConfig.serverHost,
@@ -178,9 +180,7 @@ class SaribRepository(private val context: Context) {
             }
 
             // 4. Quick Non-Blocking Light-Sync for Splash Screen (Instant Entry < 300ms)
-            // Launch progressive streaming sync in background immediately
             kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                // Preload matches for all 3 days in background so yesterday, today, tomorrow are instantly available
                 try {
                     fetchMatchesForDay(0)
                     fetchMatchesForDay(-1)
@@ -202,10 +202,9 @@ class SaribRepository(private val context: Context) {
         try {
             Log.d("SaribRepository", "Starting background progressive categories & content sync...")
             coroutineScope {
-                // 1. PHASE 1: Live & M3U Channel Categories ONLY (Progressive Instant Streaming)
+                // 1. PHASE 1: Live & M3U Channel Categories ONLY
                 launch {
                     try {
-                        // Custom Firebase categories first
                         val customCats = firebaseStreamManager.fetchCustomCategories()
                         if (customCats.isNotEmpty()) {
                             dao.insertCategories(customCats.map { it.toEntity() })
@@ -215,7 +214,6 @@ class SaribRepository(private val context: Context) {
                     }
 
                     try {
-                        // Xtream Live Categories
                         if (currentRemoteConfig.isLiveXtreamEnabled && currentRemoteConfig.liveXtreamAccount.serverHost.isNotBlank()) {
                             liveXtreamClient.fetchLiveCategories(batchSize = 50) { bCats ->
                                 if (bCats.isNotEmpty()) {
@@ -228,7 +226,6 @@ class SaribRepository(private val context: Context) {
                     }
 
                     try {
-                        // M3U Playlist Categories ONLY (Lightweight streaming without loading heavy video streams)
                         val m3uSources = firebaseStreamManager.fetchM3uSources()
                         val sourcesToFetch = mutableListOf<Pair<String, String>>()
                         if (currentRemoteConfig.m3uPlaylistUrl.isNotBlank()) {
@@ -279,43 +276,31 @@ class SaribRepository(private val context: Context) {
                     }
                 }
 
-                // 2. VOD & Series Categories + Initial Streams (Immediate Progressive Push)
+                // 2. VOD & Series from Albasha API (Immediate Progressive Push)
                 launch {
                     try {
-                        val customMovieCats = firebaseStreamManager.fetchCustomMovieCategories()
-                        if (customMovieCats.isNotEmpty()) {
-                            dao.insertCategories(customMovieCats.map { it.toEntity() })
+                        val albMovieCats = albashaClient.fetchMovieCategories()
+                        if (albMovieCats.isNotEmpty()) {
+                            dao.insertCategories(albMovieCats.map { it.toEntity() })
                         }
-                        val customMovies = firebaseStreamManager.fetchCustomMovies(currentRemoteConfig.moviesApiUrl)
-                        if (customMovies.isNotEmpty()) {
-                            dao.insertMediaItems(customMovies.map { it.toEntity() })
+                        val albMovies = albashaClient.fetchMovies(offset = 0, limit = 90)
+                        if (albMovies.isNotEmpty()) {
+                            dao.insertMediaItems(albMovies.map { it.toEntity() })
                         }
-                        vodXtreamClient.fetchVodCategories(batchSize = 50) { bCats ->
-                            if (bCats.isNotEmpty()) {
-                                dao.insertCategories(bCats.map { it.toEntity() })
-                            }
+                        val albSeriesCats = albashaClient.fetchSeriesCategories()
+                        if (albSeriesCats.isNotEmpty()) {
+                            dao.insertCategories(albSeriesCats.map { it.toEntity() })
                         }
-                        vodXtreamClient.fetchVodStreams(categoryId = null, batchSize = 50) { bMovies ->
-                            if (bMovies.isNotEmpty()) {
-                                dao.insertMediaItems(bMovies.map { it.toEntity() })
-                            }
-                        }
-                        seriesXtreamClient.fetchSeriesCategories(batchSize = 50) { bCats ->
-                            if (bCats.isNotEmpty()) {
-                                dao.insertCategories(bCats.map { it.toEntity() })
-                            }
-                        }
-                        seriesXtreamClient.fetchSeries(categoryId = null, batchSize = 50) { bSeries ->
-                            if (bSeries.isNotEmpty()) {
-                                dao.insertMediaItems(bSeries.map { it.toEntity() })
-                            }
+                        val albSeries = albashaClient.fetchSeries(offset = 0, limit = 90)
+                        if (albSeries.isNotEmpty()) {
+                            dao.insertMediaItems(albSeries.map { it.toEntity() })
                         }
                     } catch (e: Exception) {
-                        Log.w("SaribRepository", "VOD/Series progressive sync error: ${e.message}")
+                        Log.w("SaribRepository", "Albasha VOD/Series sync error: ${e.message}")
                     }
                 }
 
-                // 3. Matches & Top Content (Background streaming)
+                // 3. Matches & Top Content
                 launch {
                     try {
                         val remoteMatches = fetchMatchesForDay(0)
@@ -384,7 +369,6 @@ class SaribRepository(private val context: Context) {
                 return@withContext mapped
             }
 
-            // On-Demand fetch from Xtream Live if category is from Live Xtream
             val isXtreamCategory = !categoryId.startsWith("m3u_") && !categoryId.startsWith("fb_") && !categoryId.startsWith("api_")
             if (isXtreamCategory && currentRemoteConfig.isLiveXtreamEnabled && currentRemoteConfig.liveXtreamAccount.serverHost.isNotBlank()) {
                 try {
@@ -406,7 +390,6 @@ class SaribRepository(private val context: Context) {
                 }
             }
 
-            // Strict & Fuzzy match from cached Room channels for this category only
             val allLocal = dao.getAllChannelsList()
             val cleanCatName = categoryName.trim()
             val matched = allLocal.filter {
@@ -423,7 +406,6 @@ class SaribRepository(private val context: Context) {
                 return@withContext mapped
             }
 
-            // On-Demand fetch from M3U / M3U8 Sources if it's an M3U category or not yet in Room
             val isM3uCategory = categoryId.startsWith("m3u_") || !isXtreamCategory || cleanCatName.isNotBlank()
             if (isM3uCategory) {
                 try {
@@ -476,7 +458,6 @@ class SaribRepository(private val context: Context) {
                 return@withContext mapped
             }
 
-            // Check if items were saved in media_items table (e.g. VOD/Movie M3U items)
             try {
                 val mediaLocal = dao.getAllMediaList()
                 val matchedMedia = mediaLocal.filter {
@@ -510,7 +491,6 @@ class SaribRepository(private val context: Context) {
                 Log.w("SaribRepository", "Media to channels fallback note: ${e.message}")
             }
 
-            // Check local bundled assets/channels.json as guaranteed fallback
             try {
                 val assetJson = context.assets.open("channels.json").bufferedReader().use { it.readText() }.trim()
                 if (assetJson.isNotEmpty() && assetJson.startsWith("{")) {
@@ -576,17 +556,16 @@ class SaribRepository(private val context: Context) {
         onBatchLoaded: suspend (List<MediaItem>) -> Unit = {}
     ): List<MediaItem> = withContext(Dispatchers.IO) {
         try {
-            val cleanCatId = categoryId?.removePrefix("vod_")?.removePrefix("m3u_mov_cat_") ?: ""
-            
-            // Check local Room cache first for this specific category
+            val cleanCatId = categoryId?.removePrefix("alb_vod_")?.removePrefix("vod_")?.removePrefix("m3u_mov_cat_") ?: ""
+
             val localMovies = if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_movies") {
                 dao.getMediaListByType("MOVIE")
             } else {
                 val allLocal = dao.getMediaListByType("MOVIE")
                 allLocal.filter {
                     it.genre.equals(categoryId, ignoreCase = true) ||
+                    it.genre.equals(cleanCatId, ignoreCase = true) ||
                     it.genre.equals("vod_$cleanCatId", ignoreCase = true) ||
-                    (cleanCatId.isNotBlank() && it.genre.equals(cleanCatId, ignoreCase = true)) ||
                     it.id.startsWith("m3u_mov_cat_${cleanCatId}_")
                 }
             }
@@ -596,40 +575,16 @@ class SaribRepository(private val context: Context) {
                 onBatchLoaded(mapped)
             }
 
-            // If category is an Xtream category (numeric or standard Xtream format), query dedicated/per-category Xtream account
-            val isXtreamCategory = categoryId != null && !categoryId.startsWith("m3u_") && !categoryId.startsWith("fb_")
-            if (isXtreamCategory) {
-                try {
-                    val client = getVodClientForCategory(categoryId)
-                    val remoteMovies = client.fetchVodStreams(
-                        categoryId = cleanCatId.ifBlank { categoryId },
-                        batchSize = 20
-                    ) { batch ->
-                        if (batch.isNotEmpty()) {
-                            dao.insertMediaItems(batch.map { it.toEntity() })
-                            onBatchLoaded(batch)
-                        }
-                    }
-                    if (remoteMovies.isNotEmpty()) {
-                        return@withContext remoteMovies
-                    }
-                } catch (e: Exception) {
-                    Log.w("SaribRepository", "Xtream VOD fetch fallback: ${e.message}")
-                }
+            val groupParam = if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_movies") null else cleanCatId
+            val albMovies = albashaClient.fetchMovies(groupTitle = groupParam, offset = 0, limit = 100)
+            if (albMovies.isNotEmpty()) {
+                dao.insertMediaItems(albMovies.map { it.toEntity() })
+                onBatchLoaded(albMovies)
+                return@withContext albMovies
             }
 
             if (localMovies.isNotEmpty()) {
                 return@withContext localMovies.map { it.toModel() }
-            }
-
-            // For general movies list or if category is "all", allow fetching general custom movies
-            if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_movies") {
-                val customMovies = firebaseStreamManager.fetchCustomMovies(currentRemoteConfig.moviesApiUrl)
-                if (customMovies.isNotEmpty()) {
-                    dao.insertMediaItems(customMovies.map { it.toEntity() })
-                    onBatchLoaded(customMovies)
-                    return@withContext customMovies
-                }
             }
 
             emptyList()
@@ -644,55 +599,27 @@ class SaribRepository(private val context: Context) {
         onBatchLoaded: suspend (List<MediaItem>) -> Unit = {}
     ): List<MediaItem> = withContext(Dispatchers.IO) {
         try {
-            val cleanCatId = categoryId?.removePrefix("series_") ?: ""
+            val cleanCatId = categoryId?.removePrefix("alb_ser_")?.removePrefix("series_") ?: ""
             val localSeries = dao.getMediaListByType("SERIES").filter {
                 if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_series") true
                 else {
                     it.genre.equals(categoryId, ignoreCase = true) ||
-                    it.genre.equals("series_$cleanCatId", ignoreCase = true) ||
-                    (cleanCatId.isNotBlank() && it.genre.equals(cleanCatId, ignoreCase = true))
+                    it.genre.equals(cleanCatId, ignoreCase = true) ||
+                    it.genre.equals("series_$cleanCatId", ignoreCase = true)
                 }
             }
             if (localSeries.isNotEmpty()) {
                 onBatchLoaded(localSeries.map { it.toModel() })
             }
 
-            val client = getSeriesClientForCategory(categoryId)
-            var remoteSeries = client.fetchSeries(
-                categoryId = cleanCatId.ifBlank { categoryId },
-                batchSize = 20
-            ) { batch ->
-                if (batch.isNotEmpty()) {
-                    dao.insertMediaItems(batch.map { it.toEntity() })
-                    onBatchLoaded(batch)
-                }
+            val groupParam = if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_series") null else cleanCatId
+            val albSeries = albashaClient.fetchSeries(groupTitle = groupParam, offset = 0, limit = 100)
+            if (albSeries.isNotEmpty()) {
+                dao.insertMediaItems(albSeries.map { it.toEntity() })
+                onBatchLoaded(albSeries)
+                return@withContext albSeries
             }
-            if (remoteSeries.isEmpty() && client != seriesXtreamClient) {
-                remoteSeries = seriesXtreamClient.fetchSeries(
-                    categoryId = cleanCatId.ifBlank { categoryId },
-                    batchSize = 20
-                ) { batch ->
-                    if (batch.isNotEmpty()) {
-                        dao.insertMediaItems(batch.map { it.toEntity() })
-                        onBatchLoaded(batch)
-                    }
-                }
-            }
-            if (remoteSeries.isEmpty() && client != xtreamClient) {
-                remoteSeries = xtreamClient.fetchSeries(
-                    categoryId = cleanCatId.ifBlank { categoryId },
-                    batchSize = 20
-                ) { batch ->
-                    if (batch.isNotEmpty()) {
-                        dao.insertMediaItems(batch.map { it.toEntity() })
-                        onBatchLoaded(batch)
-                    }
-                }
-            }
-            if (remoteSeries.isNotEmpty()) {
-                dao.insertMediaItems(remoteSeries.map { it.toEntity() })
-                return@withContext remoteSeries
-            }
+
             if (localSeries.isNotEmpty()) {
                 return@withContext localSeries.map { it.toModel() }
             }
@@ -719,7 +646,7 @@ class SaribRepository(private val context: Context) {
             val targetDateStr = matchesClient.getDateString(dayOffset)
             val manualMatchesDeferred = async { firebaseStreamManager.fetchManualMatches() }
             val overridesDeferred = async { firebaseStreamManager.fetchMatchStreamOverrides() }
-            
+
             val manualMatches = manualMatchesDeferred.await()
             val streamOverrides = overridesDeferred.await()
 
@@ -748,13 +675,11 @@ class SaribRepository(private val context: Context) {
                     matches.addAll(matchesClient.fetchMatches(0))
                 }
             } else {
-                // Fetch matches for specific offset (Yesterday: -1, Tomorrow: +1)
                 val dayMatches = matchesClient.fetchMatches(dayOffset)
                 if (dayMatches.isNotEmpty()) {
                     matches.addAll(dayMatches)
                 }
 
-                // Also check if remote jsonUrl or bundled asset has matches matching this date
                 val firebaseJsonUrl = firebaseStreamManager.fetchMatchesJsonUrlFromFirebase()
                 val jsonUrl = firebaseJsonUrl.ifBlank { currentRemoteConfig.matchesJsonUrl }
                 val extraMatches = mutableListOf<MatchItem>()
@@ -784,7 +709,6 @@ class SaribRepository(private val context: Context) {
                 }
             }
 
-            // Filter manual matches that belong to this date or include all if matching
             val relevantManual = manualMatches.filter { m ->
                 val d = m.matchDate.trim()
                 when (dayOffset) {
@@ -888,7 +812,6 @@ class SaribRepository(private val context: Context) {
         )
     }
 
-    // Filter out categories with empty titles / empty indicators, and prepend All Channels if available
     fun getAllCategories(): Flow<List<ChannelCategory>> {
         return dao.getAllCategories().map { list ->
             val filtered = list.filter { it.name.isNotBlank() && it.categoryType !in listOf("movies", "vod", "series") }
@@ -931,11 +854,9 @@ class SaribRepository(private val context: Context) {
                 return@withContext Result.failure(Exception("لم يتم العثور على أي قنوات صالحة في هذا الرابط. تأكد من صحة الرابط وعمله."))
             }
 
-            // Save to persistent user preferences
             val prefs = com.example.data.local.AppPreferences(context)
             prefs.addCustomM3u(cleanUrl, playlistName)
 
-            // Insert into Room database in safe chunks
             if (categories.isNotEmpty()) {
                 dao.insertCategories(categories.map { it.toEntity() })
             }
@@ -1111,15 +1032,12 @@ class SaribRepository(private val context: Context) {
     }
 
     suspend fun getSeriesDetails(seriesId: String): com.example.data.model.SeriesDetail? = withContext(Dispatchers.IO) {
-        // 1. Try with dedicated seriesXtreamClient
         val detail = seriesXtreamClient.fetchSeriesDetails(seriesId)
         if (detail != null && detail.seasons.isNotEmpty()) return@withContext detail
 
-        // 2. Try with main xtreamClient
         val mainDetail = xtreamClient.fetchSeriesDetails(seriesId)
         if (mainDetail != null && mainDetail.seasons.isNotEmpty()) return@withContext mainDetail
 
-        // 3. Try with category-specific clients if available
         for ((_, catClient) in categorySeriesClients) {
             val catDetail = catClient.fetchSeriesDetails(seriesId)
             if (catDetail != null && catDetail.seasons.isNotEmpty()) return@withContext catDetail
@@ -1147,7 +1065,6 @@ class SaribRepository(private val context: Context) {
                 }
             }
 
-            // Immediately seed matches from assets/data.json for instant 0ms startup
             val matchesCount = dao.getAllMatchesList().size
             if (matchesCount == 0) {
                 try {
@@ -1186,7 +1103,7 @@ class SaribRepository(private val context: Context) {
     suspend fun getCachedMediaForCategory(categoryId: String?, isSeries: Boolean): List<MediaItem> = withContext(Dispatchers.IO) {
         try {
             val type = if (isSeries) "SERIES" else "MOVIE"
-            val cleanCatId = categoryId?.removePrefix("vod_")?.removePrefix("series_")?.removePrefix("m3u_mov_cat_") ?: ""
+            val cleanCatId = categoryId?.removePrefix("alb_vod_")?.removePrefix("alb_ser_")?.removePrefix("vod_")?.removePrefix("series_")?.removePrefix("m3u_mov_cat_") ?: ""
             val local = dao.getMediaListByType(type)
             if (categoryId.isNullOrBlank() || categoryId == "all" || categoryId == "all_movies" || categoryId == "all_series") {
                 return@withContext local.map { it.toModel() }
