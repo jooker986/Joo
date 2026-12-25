@@ -497,10 +497,10 @@
     }
   ],
   "app_control": {
-    "maintenance_mode": false,
-    "maintenance_message": "",
-    "min_version": 2,
-    "latest_version": 2,
+    "maintenance_mode": true,
+    "maintenance_message": "📢 إعلان هام – إيقاف XTV\n\nنعتذر منكم ❤️\n\nنود إعلامكم بأنه تقرر إيقاف تطبيق XTV نهائياً، وذلك بعد تعرضنا لتهديدات قانونية بسبب حقوق النشر والملكية الفكرية.\n\nقررنا إنهاء مشروع البث المباشر احتراماً لحقوق الآخرين وحرصاً على راحة الضمير وتجنباً للمساءلة القانونية.\n\n💚 لكن رحلتنا لن تنتهي هنا! سنواصل تقديم تطبيقات مفيدة، والعمل على تحديثات جديدة لتطبيق نور القرآن ومشاريع أخرى بإذن الله.\n\nشكراً لكل من دعمنا وكان جزءاً من رحلتنا.\n\nوداعاً XTV، ونلقاكم في مشاريع جديدة ❤️\n\nإدارة ومطورو XTV",
+    "min_version": 0,
+    "latest_version": 0,
     "latest_name": "1.4",
     "update_url": "https://t.me/sarib_tv/594",
     "apk_url": "https://github.com/azalkmzc-lab/sarib-TV-2/raw/b1778783161cd6eb4672e0e9bbc6ae1138f7e079/XTV.apk",
